@@ -1,0 +1,31 @@
+services:
+  nest-db:
+    image: postgres:15-alpine
+    container_name: nest-postgres-container
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "1234"
+      POSTGRES_DB: nest_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  nest-api:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: nest-api-container
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - nest-db
+    environment:
+      DATABASE_URL: "postgresql://postgres:1234@nest-db:5432/nest_db?schema=public"
+      JWT_SECRET: "chavesegura123"
+      PORT: 3000
+
+volumes:
+  postgres_data:
